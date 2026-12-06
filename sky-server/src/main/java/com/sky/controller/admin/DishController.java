@@ -10,6 +10,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,10 +22,14 @@ import java.util.List;
 public class DishController {
     @Autowired
     private DishService dishService;
+    @Autowired
+    private RedisTemplate redisTemplate;
 
     @PostMapping
     @ApiOperation("新增菜品")
     public Result InsertDish(@RequestBody DishDTO dishDTO){
+        String key="dish"+dishDTO.getCategoryId();
+        clearRedis("dish_*");
         dishService.InsertDish(dishDTO);
         return Result.success();
     }
@@ -39,6 +44,7 @@ public class DishController {
     @DeleteMapping
     @ApiOperation("批量删除菜品")
     public Result deleteDish(@RequestParam List<Long> ids){
+        clearRedis("dish_*");
         dishService.deleteDish(ids);
         return Result.success();
     }
@@ -53,8 +59,28 @@ return Result.success(dishVO);
     @PutMapping()
     @ApiOperation("修改菜品")
     public Result update(@RequestBody DishDTO dishDTO){
+        clearRedis("dish_*");
         dishService.update(dishDTO);
         return Result.success();
+    }
+
+    /**
+     * 菜品起售停售
+     *
+     * @param status
+     * @param id
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    @ApiOperation("菜品起售停售")
+    public Result<String> startOrStop(@PathVariable Integer status, Long id) {
+        clearRedis("dish_*");
+        dishService.startOrStop(status, id);
+        return Result.success();
+    }
+
+    private void clearRedis( String key){
+        redisTemplate.delete(key);
     }
 
 }

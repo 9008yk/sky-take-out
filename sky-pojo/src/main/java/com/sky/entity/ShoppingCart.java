@@ -22,7 +22,7 @@ public class ShoppingCart implements Serializable {
 
     private Long id;
 
-    //名称
+    //名称,
     private String name;
 
     //用户id
